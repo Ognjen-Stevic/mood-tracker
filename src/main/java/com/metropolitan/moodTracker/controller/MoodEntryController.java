@@ -1,8 +1,6 @@
 package com.metropolitan.moodTracker.controller;
 
-import com.metropolitan.moodTracker.dto.DateFilterDto;
 import com.metropolitan.moodTracker.dto.MoodDto;
-import com.metropolitan.moodTracker.dto.MoodEditDto;
 import com.metropolitan.moodTracker.model.Mood;
 import com.metropolitan.moodTracker.service.MoodEntryService;
 import lombok.RequiredArgsConstructor;
@@ -11,18 +9,31 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * MoodEntryController handles CRUD operations for mood entries.
+ * <p>
+ * Endpoints:
+ * - POST /api/mood : Create a new mood entry
+ * - GET /api/mood : Retrieve all mood entries
+ * - GET /api/mood/:id : Retrieve mood by ID
+ * - DELETE /api/mood : Delete a mood entry by ID
+ * - PATCH /api/mood/:id : Update an existing mood entry
+ */
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/entry")
+@RequestMapping("/api/mood")
 public class MoodEntryController {
     private final MoodEntryService moodEntryService;
 
+    // POST endpoint to create a new mood entry
     @PostMapping
-    public ResponseEntity<Mood> entryData(@RequestBody MoodDto entryDto) {
+    public ResponseEntity<Mood> createNewMood(@RequestBody MoodDto entryDto) {
         Mood mood = moodEntryService.createNewMood(entryDto);
         return ResponseEntity.ok(mood);
     }
 
+    // GET endpoint to retrieve all mood entries
     @GetMapping
     public ResponseEntity<?> getAllMoods() {
         List<Mood> moodList = moodEntryService.getAllMoods();
@@ -31,37 +42,24 @@ public class MoodEntryController {
         return ResponseEntity.ok(moodList);
     }
 
-    @PostMapping("/filter")
-    public ResponseEntity<?> getMoodsByFilter(@RequestBody DateFilterDto dateFilterDto) {
-        List<Mood> moodList = moodEntryService.getMoodsByDateFilter(dateFilterDto.getDateFilter());
-        if (moodList.isEmpty())
-            return ResponseEntity.status(404).body("No data found");
-        return ResponseEntity.ok(moodList);
+    // GET endpoint to retrieve get mood ID
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getMoodById(@PathVariable Long id) {
+        Mood mood = moodEntryService.getMoodById(id);
+        return ResponseEntity.ok(mood);
     }
 
-    @GetMapping("/favorite")
-    public ResponseEntity<?> getAllFavoriteMoods() {
-        List<Mood> moodList = moodEntryService.getAllFavoriteMoods();
-        if (moodList.isEmpty())
-            return ResponseEntity.status(404).body("No data found");
-        return ResponseEntity.ok(moodList);
-    }
-
+    // DELETE endpoint to remove a mood entry by its ID
     @DeleteMapping
     public ResponseEntity<String> deleteMood(@RequestBody Long id) {
         moodEntryService.deleteMood(id);
         return ResponseEntity.ok(id + " id deleted");
     }
 
-    @PatchMapping("/favorite")
-    public ResponseEntity<?> invertFavorite(@RequestBody Long id) {
-        Mood mood = moodEntryService.invertFavorite(id);
-        return ResponseEntity.ok(mood);
-    }
-
-    @PatchMapping
-    public ResponseEntity<?> updateMood(@RequestBody MoodEditDto moodEditDto) {
-        Mood mood = moodEntryService.updateMood(moodEditDto);
+    // PATCH endpoint to update an existing mood entry
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> updateMood(@PathVariable Long id, @RequestBody MoodDto moodDto) {
+        Mood mood = moodEntryService.updateMood(id, moodDto);
         return ResponseEntity.ok(mood);
     }
 }

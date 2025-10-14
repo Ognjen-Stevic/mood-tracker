@@ -5,6 +5,11 @@ import lombok.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * DTO for returning a weekly mood report.
+ * reportMap contains date labels as keys and average mood levels as values.
+ */
+
 @Setter
 @Getter
 @NoArgsConstructor

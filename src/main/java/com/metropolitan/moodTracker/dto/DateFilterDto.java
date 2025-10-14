@@ -3,7 +3,12 @@ package com.metropolitan.moodTracker.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
-import java.util.Date;
+import java.time.LocalDate;
+
+/**
+ * DTO for sending a date filter in requests.
+ * Used to filter mood entries by a specific date.
+ */
 
 @Setter
 @Getter
@@ -12,5 +17,5 @@ import java.util.Date;
 @NoArgsConstructor
 public class DateFilterDto {
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date dateFilter;
+    private LocalDate dateFilter;
 }
