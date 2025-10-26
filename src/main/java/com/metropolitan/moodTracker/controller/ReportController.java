@@ -8,12 +8,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * ReportController handles generating mood reports.
+ *
+ * Endpoints:
+ * - GET /api/report/week : Returns the weekly average mood report
+ */
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/report")
 public class ReportController {
     private final ReportService reportService;
 
+    // GET endpoint to retrieve average moods for
     @GetMapping("/week")
     public ResponseEntity<?> weeklyReport() {
         ReportDto reportDto = reportService.weeklyReport();

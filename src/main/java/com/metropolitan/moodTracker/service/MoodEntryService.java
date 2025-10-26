@@ -1,66 +1,57 @@
 package com.metropolitan.moodTracker.service;
 
-import java.time.ZoneId;
+
 import com.metropolitan.moodTracker.dto.MoodDto;
-import com.metropolitan.moodTracker.dto.MoodEditDto;
 import com.metropolitan.moodTracker.model.Mood;
 import com.metropolitan.moodTracker.repository.MoodRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.time.ZonedDateTime;
 
-import java.time.LocalDate;
-import java.util.Date;
+
 import java.util.List;
+
+/**
+ * Service class responsible for CRUD operations on mood entries.
+ * <p>
+ * Responsibilities:
+ * - Create, read, update, and delete mood entries.
+ * - Acts as an intermediary between MoodRepository and controllers.
+ */
 
 @Service
 @RequiredArgsConstructor
 public class MoodEntryService {
     private final MoodRepository moodRepository;
-    private static ZoneId APP_ZONE = ZoneId.of("Europe/Belgrade");
+
+    // Creates a new mood entry using the provided MoodDto
     public Mood createNewMood(MoodDto moodDto) {
         Mood mood = new Mood();
         mood.setMoodLevel(moodDto.getMoodLevel());
         mood.setDescription(moodDto.getDescription());
-        mood.setDate(new Date());
-        mood.setFavorite(false);
 
         return moodRepository.save(mood);
     }
 
+    // Retrieves all mood entries from the repository
     public List<Mood> getAllMoods() {
         return moodRepository.findAll();
     }
 
-    public List<Mood> getAllFavoriteMoods() {
-        return moodRepository.findByFavorite(true);
+    // Retrieve mood by id
+    public Mood getMoodById(Long id) {
+        return moodRepository.getById(id);
     }
 
-    public List<Mood> getMoodsByDateFilter(Date filterDate) {
-        LocalDate day = filterDate.toInstant().atZone(APP_ZONE).toLocalDate();
-        ZonedDateTime startZdt = day.atStartOfDay(APP_ZONE);
-        ZonedDateTime endZdt = day.plusDays(1).atStartOfDay(APP_ZONE).minusNanos(1);
-
-        Date start = Date.from(startZdt.toInstant());
-        Date end = Date.from(endZdt.toInstant());
-        return moodRepository.findByDateBetweenOrderByDateDesc(start, end);
-    }
-
+    // Deletes a mood entry by its ID
     public void deleteMood(Long id) {
         moodRepository.deleteById(id);
     }
 
-    public Mood invertFavorite(Long id) {
+    // Updates an existing mood entry using the provided MoodEditDto
+    public Mood updateMood(Long id, MoodDto moodDto) {
         Mood mood = moodRepository.getReferenceById(id);
-        mood.setFavorite(!mood.isFavorite());
-        return moodRepository.save(mood);
-    }
-
-    public Mood updateMood(MoodEditDto moodEditDto) {
-        Mood mood=moodRepository.getReferenceById(moodEditDto.getId());
-
-        mood.setMoodLevel(moodEditDto.getMoodLevel());
-        mood.setDescription(moodEditDto.getDescription());
+        mood.setMoodLevel(moodDto.getMoodLevel());
+        mood.setDescription(moodDto.getDescription());
 
         return moodRepository.save(mood);
     }
